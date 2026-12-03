@@ -1,0 +1,104 @@
+var srtm = ee.Image("CGIAR/SRTM90_V4");
+Map.setCenter(174.0638, -39.298,11)
+Map.setOptions('Satellite');
+//Map.addLayer(srtm, {palette : ['black', 'orange', 'yellow'], min : 0, max : 2500}, 'srtm');
+
+//var elevationVis = {
+ // min: 0,
+  //max: 2500,
+  //palette: ['black', 'orange', 'yellow']
+//};
+
+
+//Map.addLayer(srtm, elevationVis, 'Elevation', true, 0.6);
+
+
+//var srtm_fixed = srtm.add(100)
+//Map.addLayer(srtm_fixed, elevationVis, 'fixed srtm')
+//print(srtm_fixed)
+
+//
+//var snow_line = srtm.gt(1800).selfMask()
+//var tree_line = srtm.gt(1015).selfMask()
+//Map.addLayer(snow_line, {palette : ['white', 'orange']}, 'snow threshold')
+//Map.addLayer(tree_line, {palette : ['green', 'red']}, 'tree threshold')
+//print(snow_line)
+
+//Calculate slope
+//var slope = ee.Terrain.slope(srtm)
+
+//Map.addLayer(slope, {palette: ['black', 'white'], min: 0, max: 45}, 'slope');
+//var protected_areas = ee.FeatureCollection("WCMC/WDPA/current/polygons");
+// Find Taranki  NP
+//var taranaki = protected_areas.filter(ee.Filter.eq('NAME','Egmont National Park'));
+//Map.addLayer(taranaki, {color : 'orange'}, 'Mt Taranaki')
+
+
+//var mean_slope = slope.reduceRegion({
+  //reducer : ee.Reducer.mean(), 
+  //geometry : taranaki,
+  //scale : 90
+//})
+//print('mean_slope', mean_slope)
+
+
+//Max elevation spatial reducer
+//var max_elev = slope.reduceRegion({
+ //reducer : ee.Reducer.max(),
+  //geometry : taranaki ,
+  //scale : 90
+//}) 
+//print('max_elev', max_elev)
+
+
+
+//var dataset = ee.ImageCollection('WORLDCLIM/V1/MONTHLY')
+
+//Two mate climate data
+//var jan_climate = ee.Image('WORLDCLIM/V1/MONTHLY/01');
+//var july_climate = ee.Image('WORLDCLIM/V1/MONTHLY/07');
+
+// Select their average temperature bands
+//var jan_climate_avg = jan_climate.select('tavg').multiply(0.1) // get average band
+//var july_climate_avg = july_climate.select('tavg').multiply(0.1)
+
+// Set vis parameters
+//var meanTemperatureVis = {
+ // min: -40,
+ // max: 30,
+ // palette: ['blue', 'purple', 'cyan', 'green', 'yellow', 'red'],
+//};
+
+
+//Map.addLayer(jan_climate_avg, meanTemperatureVis, 'janClimate')
+//Map.addLayer(july_climate_avg, meanTemperatureVis, 'julyClimate')
+
+
+// Note the pixel scaling error and fix it
+// Need to divide all pixel values by 10, or multiply by .1 (.multiply(0.1)
+
+//var annualMeanTemperature = dataset
+  //.select('tavg')
+  //.mean() // this is the reducer
+  //.multiply(0.1); // scale pixels to real values
+
+//Map.setCenter(71.7, 52.4, 3);
+//Map.addLayer(annualMeanTemperature, meanTemperatureVis, 'Mean Annual Temperature');
+
+
+var landsat = ee.ImageCollection("LANDSAT/LC08/C02/T1_TOA")
+.filterDate('2017-01-01', '2017-12-31'); // Only 2017
+
+var trueColour = landsat.select(['B4', 'B3','B2']);
+var trueColourVis = {
+  min : 0.0,
+  max: 0.4,
+};
+
+Map.setCenter(146.746, -19.529,9);
+Map.addLayer(trueColour,trueColourVis, 'True Colour Landsat');
+
+// Lets use reducer (filter through pixels for summary best possible images)
+
+var LandsatMedian = trueColour.median()
+Map.addLayer(LandsatMedian, trueColourVis, 'True Colour Median');

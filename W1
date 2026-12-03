@@ -1,0 +1,96 @@
+/**** Start of imports. If edited, may not auto-convert in the playground. ****/
+var image = ee.Image("CGIAR/SRTM90_V4"),
+    image2 = ee.Image("CGIAR/SRTM90_V4"),
+    table = ee.FeatureCollection("WCMC/WDPA/current/polygons");
+/***** End of imports. If edited, may not auto-convert in the playground. *****/
+// Use two forward slashes for writing comments
+/* You can also use slashes and stars to write multi comment lines if you like */
+
+print('Hello, World!')
+var the_answer = 42; // number
+var city = 'San Franciso' ;
+print(city)
+
+var population = 873965;
+print(population)
+
+
+//use print on everything to track results
+
+print ('The value for the population variable is:', population)
+
+var cities = ['San Franciso', 'Los Angeles' , 'New  York', 'Atlanta'];
+print (cities);
+
+var cityData = { 
+ 'city' : ' San Franciso',
+ 'coordinates' : [-122.4194, 37.7749],
+ 'population' : 873965
+}
+print(cityData)
+
+// Functions act as a way to reuse code and make it easier to read
+
+var my_hello_function = function(string) {
+  return 'Hello' + string + '!' ;
+};
+print (my_hello_function('world'));
+
+var greet = function(name) {
+  return 'Hello' + name; 
+};
+print(greet('World'));
+print(('L Reader'))
+
+var a = 1;
+var b = 2;
+print(a + b)// plus is still in javascript
+
+var result = ee.Number(a).add(b); //Earth engine
+print (result, 'Earth Engine way')
+
+// object first then function
+print(result)
+
+var yearList = ee.List.sequence(1980,2020,5);
+print (yearList)
+
+Map.setOptions('Satellite');
+
+Map.setCenter(174.0638, -39.28,11)
+
+
+//Viz the image
+var dataset = ee.Image("CGIAR/SRTM90_V4")
+
+Map.addLayer (dataset)
+
+print (dataset)
+
+Map.addLayer(dataset, {min : 0, max : 2500}, 'custom visualization')
+
+// Display of chosen colours onto the lays (Min and max indicate pixel size cover)
+ Map.addLayer(image, {min : 0, max : 2500, palette : ['blue', 'green', 
+ 'red']}, 'custom palette');
+
+
+// Visualisation of parameters
+var elevationVis = {
+  min: 0,
+  max: 2500,
+  palette: ['0000ff', '00ffff', 'ffff00', 'ff0000', 'ffffff']
+};
+
+Map.addLayer(dataset, elevationVis, 'Elevation', true, 0.6)
+
+
+
+// Feature collection is a bag of features 
+var protected_areas = ee.FeatureCollection("WCMC/WDPA/current/polygons")
+
+Map.addLayer(protected_areas)
+
+// Use colour for features while palette for visparams
+Map.addLayer(protected_areas, {colour : ' green'}, 'Protected Areas')
+
+// {} indicate an object 

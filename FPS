@@ -1,0 +1,212 @@
+// Loading in ETOPO1 dataset
+
+
+var bedrock = ee.Image("NOAA/NGDC/ETOPO1")
+.select('bedrock');  //Dont forget the quotation marks
+
+//Map.addLayer(bedrock,{
+  //min : -8000,
+  //max : 4000,
+//palette : ['darkblue','blue','cyan','green','yellow']}, 'Bedrock', false); //Palette assigns colours to features
+
+
+//Centers the map
+Map.setCenter(0,0,2)
+//Satellite mode
+Map.setOptions('Satellite');
+
+
+//var ocean = bedrock.lt(0); // lt stands for less than 
+//Map.addLayer(ocean, {}, 'Ocean');
+
+//Represents the ocean as blue and land transperant
+//var ocean = bedrock.lt(0).selfMask();
+//Map.addLayer(ocean, {palette : ['blue']}, 'Ocean');
+
+
+var hadal = bedrock.lt(-6000).selfMask();
+Map.addLayer(hadal,{palette: ['purple']}, 'Hadal Zone');
+
+var abyssal = bedrock.gt(-6000)
+.and(bedrock.lt(-3000))
+.selfMask();
+Map.addLayer(abyssal,{palette: ['00008B']}, 'Abyssal plains');
+
+var continental_slopes = bedrock.gt(-3000)
+.and(bedrock.lt(-250))
+.selfMask();
+Map.addLayer(continental_slopes,{palette: ['00CED1']}, 'Continental slopes',true);
+
+
+// Need to incoperate slope > 6 degrees
+//var submarine_canyons = bedrock.gt(0)
+var slope = ee.Terrain.slope(bedrock);
+var submarine_canyons = slope.gt(6)
+.and(bedrock.lt(0))
+.selfMask();
+
+var visible_canyons = submarine_canyons
+  .focalMax({
+    radius: 2,
+    units: 'pixels'
+  });
+
+
+Map.addLayer(visible_canyons,{min :6, max:45,palette : ['FF4500']},'Submarine canyons',true);
+
+
+
+var boats = ee.ImageCollection("GFW/GFF/V1/vessel_hours")
+.filterDate('2016-01-01', '2016-02-01')
+ .filter(ee.Filter.eq('country', 'WLD'))
+
+
+
+
+
+
+
+
+// Separating the fishing practices
+
+//var longlines = boats.select('drifting_longlines').sum();
+//var fixed_gear = boats.select('fixed_gear').sum();
+//var  other = boats.select('other_fishing').sum();
+var purse_seines = boats.select('purse_seines').sum();
+var squid_jigger = boats.select('squid_jigger').sum();
+var trawlers = boats.select('trawlers').sum();
+
+//Hides zero values 
+//var longlines_masked = longlines.selfMask();
+
+//Longlines
+//Map.addLayer(longlines_masked, {
+  //min: 0,
+  //max: 10,
+  //palette : ['yellow']
+//}, 'Global Longlines',false);
+
+//fixed gear
+//var fixedgear_masked = fixed_gear.selfMask();
+//Map.addLayer(fixedgear_masked, {
+//  min:0,
+//  max : 10,
+  //palette : 'FF8C00'
+//}, 'Fixed gear');
+
+
+// Other fishing 
+
+//Map.addLayer(other.selfMask(), {
+//  min: 0,
+//  max: 10,
+//  palette: ['D3D3D3']
+//}, 'Other Fishing');
+
+// Purse seines - YELLOW
+var purse_visible = purse_seines.gt(0)
+  .selfMask()
+  .focalMax({
+    radius: 1,
+    units: 'pixels'
+  });
+
+Map.addLayer(purse_visible, {
+  palette: ['FFFF00']
+}, 'Purse Seines', false);
+
+// Squid jiggers - MAGENTA
+var squid_visible = squid_jigger.gt(0)
+  .selfMask()
+  .focalMax({
+    radius: 1,
+    units: 'pixels'
+  });
+
+Map.addLayer(squid_visible, {
+  palette: ['FF00FF']
+}, 'Squid Jiggers', true);
+
+// Trawlers - LIME GREEN
+var trawlers_visible = trawlers.gt(0)
+  .selfMask()
+  .focalMax({
+    radius: 1,
+    units: 'pixels'
+  });
+
+Map.addLayer(trawlers_visible, {
+  palette: ['00FF00']
+}, 'Trawlers', false);
+
+
+// Create legend
+var legend = ui.Panel({
+  style: {
+    position: 'bottom-left',
+    padding: '8px 15px',
+    width: '350px'
+  }
+});
+
+// Legend title
+legend.add(ui.Label({
+  value: 'Map Legend',
+  style: {
+    fontWeight: 'bold',
+    fontSize: '18px'
+  }
+}));
+
+// Function for legend entries
+var addLegend = function(color, name) {
+
+  var box = ui.Label({
+    style: {
+      backgroundColor: '#' + color,
+      padding: '8px',
+      margin: '0 8px 4px 0'
+    }
+  });
+
+  var label = ui.Label(name);
+
+  legend.add(ui.Panel({
+    widgets: [box, label],
+    layout: ui.Panel.Layout.Flow('horizontal')
+  }));
+};
+
+// OCEAN DEPTH ZONES
+legend.add(ui.Label({
+  value: 'Ocean Depth Zones',
+  style: {
+    fontWeight: 'bold',
+    margin: '10px 0 5px 0'
+  }
+}));
+
+addLegend('800080', 'Hadal Zone (< -6000 m)');
+addLegend('00008B', 'Abyssal Plains (-6000 to -3000 m)');
+addLegend('00CED1', 'Continental Slopes (-3000 to -250 m)');
+addLegend('FF0000', 'Submarine Canyons (Slope > 6°)');
+
+
+// FISHING PRACTICES
+legend.add(ui.Label({
+  value: 'Fishing Practices',
+  style: {
+    fontWeight: 'bold',
+    margin: '10px 0 5px 0'
+  }
+}));
+
+//addLegend('FF0000', 'Drifting Longlines');
+//addLegend('FF8C00', 'Fixed Gear');
+//addLegend('D3D3D3', 'Other Fishing');
+addLegend('FFFF00', 'Purse Seines');
+addLegend('FF00FF', 'Squid Jiggers');
+addLegend('00FF00', 'Trawlers');
+
+// Add legend to map
+Map.add(legend);

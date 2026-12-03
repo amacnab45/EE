@@ -1,0 +1,112 @@
+/**** Start of imports. If edited, may not auto-convert in the playground. ****/
+var Orpheus = /* color: #d63000 */ee.Feature(
+        ee.Geometry.MultiPoint(),
+        {
+          "station": "OrpheusIsland",
+          "system:index": "0"
+        }),
+    Heron = /* color: #98ff00 */ee.Feature(
+        ee.Geometry.MultiPoint(),
+        {
+          "station": "HeronIsland ",
+          "system:index": "0"
+        }),
+    Motupure = /* color: #0b4a8b */ee.Feature(
+        ee.Geometry.MultiPoint(),
+        {
+          "station": "Motupure",
+          "system:index": "0"
+        }),
+    Rothera = /* color: #ffc82d */ee.Feature(
+        ee.Geometry.MultiPoint(),
+        {
+          "station": "Antarctica",
+          "system:index": "0"
+        }),
+    AIMS = /* color: #00ffff */ee.Feature(
+        ee.Geometry.MultiPoint(),
+        {
+          "station": "AIMS",
+          "system:index": "0"
+        });
+/***** End of imports. If edited, may not auto-convert in the playground. *****/
+var distance = 800
+
+Map.setOptions('SATELLITE')
+Map.setCenter(151.914,-23.441,17)
+
+
+var field_stations = ee.FeatureCollection([Heron,Orpheus, Motupure, Rothera, AIMS])
+print(field_stations)
+
+
+var coral = ee.Image("ACA/reef_habitat/v2_0");
+Map.addLayer(coral.select('benthic')
+.eq(15)
+.selfMask()
+,
+{palette : ['orange']},
+'Coral cover')
+;
+
+print(coral.bandNames());
+
+var buffered = ee.Feature(field_stations.first());
+
+print(buffered)
+
+var buffered = function(feature) {var buffered  = feature.buffer(800)
+return buffered; 
+}
+
+var coral_cover = coral.select('benthic')
+  .eq(15)
+  .selfMask();
+
+var coral_area = ee.Image.pixelArea()
+  .updateMask(coral_cover);
+
+
+ 
+  
+var bufferedStations = field_stations.map(buffered);
+print(bufferedStations)
+
+
+
+
+var coral_results = coral_cover.reduceRegions({
+collection : bufferedStations,
+reducer : ee.Reducer.sum(),
+scale : 5 ,
+})
+;
+
+print(coral_results)
+
+// Compute area of coral within buffer
+
+var coral_b = coral
+.multiply(ee.Image.pixelArea());
+
+
+
+print(coral_area, 'Coral area');
+
+print('Coral cover:', coral_cover);
+
+print('Coral results', coral_results);
+
+Map.addLayer(coral_area, {
+  min: 0,
+  max: 25,
+  palette: ['orange']
+}, 'Coral Area');
+
+
+
+var highest_coralA = coral_results.sort('sum', false);
+
+
+print('Most coral:', highest_coralA.first());
+
